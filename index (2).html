@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mein Laden">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Mein Laden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--bg4:#2e2e2e;
+  --gold:#f5a623;--gold2:#e8941a;--green:#4ade80;--red:#f87171;--blue:#60a5fa;
+  --text:#f0ede8;--text2:#9e9a94;--text3:#5a5652;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --radius:14px;--radius-sm:9px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+
+.header{padding:calc(var(--safe-top) + 16px) 20px 16px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.header-title{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.header-sub{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px}
+.header-badge{background:var(--gold);color:#000;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;font-family:'DM Mono',monospace}
+
+.content{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+.page{display:none;padding:20px 16px calc(110px + var(--safe-bottom))}
+.page.active{display:block}
+
+.nav{position:fixed;bottom:0;left:0;right:0;padding:10px 4px calc(var(--safe-bottom) + 6px);background:rgba(15,15,15,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;gap:2px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:none;background:none;cursor:pointer;color:var(--text3);border-radius:var(--radius-sm);transition:all .15s;position:relative}
+.nav-btn.active{color:var(--gold);background:rgba(245,166,35,0.1)}
+.nav-btn svg{width:20px;height:20px}
+.nav-btn span{font-size:9px;font-weight:500}
+.nav-badge{position:absolute;top:4px;right:50%;margin-right:-18px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;line-height:1.4;display:none}
+.nav-badge.show{display:block}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .15s;-webkit-appearance:none}
+.field textarea{resize:none;height:70px;font-size:14px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field select option{background:var(--bg3);color:var(--text)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.btn{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .12s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-sm{padding:7px 12px;border-radius:7px;font-size:12px;font-weight:600;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
+.btn-sm:active{transform:scale(.96)}
+.btn-del{background:rgba(248,113,113,0.1);color:var(--red)}
+.btn-edit{background:var(--bg3);color:var(--text2)}
+
+.sale-type-row{display:flex;gap:8px;margin-bottom:14px}
+.type-btn{flex:1;padding:10px 4px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:none;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;text-align:center}
+.type-btn.active-cash{background:rgba(74,222,128,0.12);color:var(--green);border-color:rgba(74,222,128,0.3)}
+.type-btn.active-later{background:rgba(96,165,250,0.12);color:var(--blue);border-color:rgba(96,165,250,0.3)}
+
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.metric-val{font-size:22px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:-1px}
+.metric-lbl{font-size:11px;color:var(--text3);margin-top:3px;font-weight:500}
+.metric-green{color:var(--green)}.metric-red{color:var(--red)}.metric-gold{color:var(--gold)}.metric-blue{color:var(--blue)}.metric-neutral{color:var(--text)}
+
+.period-row{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+.period-row::-webkit-scrollbar{display:none}
+.ptab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif}
+.ptab.active{background:var(--gold);color:#000;border-color:transparent}
+
+.prod-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.prod-item:last-child{border-bottom:none}
+.prod-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.prod-dot-ok{background:var(--green)}.prod-dot-low{background:var(--gold)}.prod-dot-out{background:var(--red)}
+.prod-info{flex:1;min-width:0}
+.prod-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-meta{font-size:12px;color:var(--text2);margin-top:2px;font-family:'DM Mono',monospace}
+.prod-actions{display:flex;gap:6px;flex-shrink:0}
+
+.ledger-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.ledger-item:last-child{border-bottom:none}
+.ledger-row{display:flex;justify-content:space-between;align-items:baseline}
+.ledger-name{font-size:14px;font-weight:500}
+.ledger-in{font-size:14px;font-weight:600;color:var(--green);font-family:'DM Mono',monospace}
+.ledger-out{font-size:14px;font-weight:600;color:var(--red);font-family:'DM Mono',monospace}
+.ledger-pending{font-size:14px;font-weight:600;color:var(--blue);font-family:'DM Mono',monospace}
+.ledger-meta{font-size:12px;color:var(--text3);margin-top:3px;font-family:'DM Mono',monospace}
+
+.debtor-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px}
+.debtor-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.debtor-name{font-size:15px;font-weight:600}
+.debtor-amount{font-size:17px;font-weight:600;font-family:'DM Mono',monospace;color:var(--blue)}
+.debtor-amount.paid{color:var(--green)}
+.debtor-meta{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+.debtor-note{font-size:13px;color:var(--text2);margin:6px 0;font-style:italic}
+.debtor-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.debtor-paid{opacity:.55}
+.status-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.pill-open{background:rgba(96,165,250,0.15);color:var(--blue)}
+.pill-paid{background:rgba(74,222,128,0.15);color:var(--green)}
+.pill-partial{background:rgba(245,166,35,0.15);color:var(--gold)}
+
+h2{font-size:20px;font-weight:600;letter-spacing:-.4px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+
+.profit-display{text-align:center;padding:24px 16px;border-radius:var(--radius);margin-top:16px}
+.profit-display.pos{background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2)}
+.profit-display.neg{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2)}
+.profit-display.neutral{background:var(--bg2);border:1px solid var(--border)}
+.profit-big{font-size:38px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:-2px}
+.profit-pos-val{color:var(--green)}.profit-neg-val{color:var(--red)}
+.profit-details{margin-top:10px;font-size:13px;color:var(--text2)}
+
+.margin-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.margin-item:last-child{border-bottom:none}
+.margin-header{display:flex;justify-content:space-between;margin-bottom:6px}
+.margin-name{font-size:13px;font-weight:500}
+.margin-pct{font-size:13px;font-weight:600;font-family:'DM Mono',monospace}
+.margin-bar-bg{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.margin-bar-fill{height:4px;border-radius:2px;transition:width .4s ease}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid var(--border2);padding:20px 16px calc(var(--safe-bottom) + 20px);width:100%;max-height:85vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px}
+
+.toast{position:fixed;top:calc(var(--safe-top) + 70px);left:50%;transform:translateX(-50%) translateY(-10px);background:var(--bg2);border:1px solid var(--border2);border-radius:25px;padding:10px 18px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:all .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(74,222,128,0.3);color:var(--green)}
+.toast.error{border-color:rgba(248,113,113,0.3);color:var(--red)}
+
+.price-toggle{display:flex;background:var(--bg3);border-radius:8px;padding:3px;margin-bottom:10px;gap:3px}
+.price-toggle button{flex:1;padding:6px 0;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;background:none;color:var(--text3);transition:all .15s}
+.price-toggle button.active{background:var(--bg2);color:var(--text);border:1px solid var(--border2)}
+.price-hint{font-size:11px;color:var(--gold);margin-top:4px;font-family:'DM Mono',monospace;min-height:16px}
+.cost-preview{font-size:12px;color:var(--red);margin-bottom:12px;font-family:'DM Mono',monospace;min-height:18px}
+.empty{text-align:center;padding:32px 0;color:var(--text3);font-size:14px}
+.empty svg{width:32px;height:32px;margin:0 auto 10px;display:block;opacity:.3}
+.divider{height:1px;background:var(--border);margin:20px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Mein Laden</div>
+    <div class="header-sub" id="header-date"></div>
+  </div>
+  <div class="header-badge" id="header-total">0,00 €</div>
+</div>
+
+<div class="content">
+
+  <!-- LAGER -->
+  <div class="page active" id="page-lager">
+    <h2>Lager</h2><p class="sub">Produkte & Einkäufe verwalten</p>
+    <div class="card">
+      <div class="card-title">Neues Produkt hinzufügen</div>
+      <div class="field"><label>Produktname</label><input id="p-name" placeholder="z.B. T-Shirt Blau M" type="text"></div>
+      <div class="row2">
+        <div class="field"><label>Bestand</label><input id="p-qty" type="number" min="0" placeholder="0" oninput="updatePriceHint('p-vk','p-qty','p-vk-hint');updatePriceHint('p-ek','p-qty','p-ek-hint');updateCostPreview()"></div>
+        <div class="field">
+          <label>VK-Preis (€)</label>
+          <div class="price-toggle"><button class="active" onclick="setPriceMode('p-vk','stueck',this)">pro Stück</button><button onclick="setPriceMode('p-vk','gesamt',this)">Gesamt</button></div>
+          <input id="p-vk" type="number" step="0.01" min="0" placeholder="0,00" oninput="updatePriceHint('p-vk','p-qty','p-vk-hint')">
+          <div class="price-hint" id="p-vk-hint"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>EK-Preis (€) <span style="color:var(--text3)">– wird als Einkaufskosten gebucht</span></label>
+        <div class="price-toggle"><button class="active" onclick="setPriceMode('p-ek','stueck',this)">pro Stück</button><button onclick="setPriceMode('p-ek','gesamt',this)">Gesamt</button></div>
+        <input id="p-ek" type="number" step="0.01" min="0" placeholder="0,00" oninput="updatePriceHint('p-ek','p-qty','p-ek-hint');updateCostPreview()">
+        <div class="price-hint" id="p-ek-hint"></div>
+      </div>
+      <div class="cost-preview" id="p-cost-preview"></div>
+      <button class="btn btn-gold" onclick="addProduct()">Hinzufügen & Einkauf buchen</button>
+    </div>
+    <div id="prod-list"></div>
+  </div>
+
+  <!-- VERKAUF -->
+  <div class="page" id="page-verkauf">
+    <h2>Verkauf</h2><p class="sub">Sofort kassieren oder auf Rechnung</p>
+    <div class="card">
+      <div class="card-title">Neuer Verkauf</div>
+      <div class="sale-type-row">
+        <button class="type-btn active-cash" id="type-cash" onclick="setSaleType('cash')">💵 Sofort bezahlt</button>
+        <button class="type-btn" id="type-later" onclick="setSaleType('later')">🕐 Zahlt später</button>
+      </div>
+      <div class="field" id="s-customer-field" style="display:none"><label>Kundenname</label><input id="s-customer" placeholder="z.B. Max Müller" type="text"></div>
+      <div class="field"><label>Produkt</label><select id="s-prod"><option value="">— Produkt wählen —</option></select></div>
+      <div class="row2">
+        <div class="field"><label>Menge</label><input id="s-qty" type="number" min="1" value="1" oninput="updatePriceHint('s-price','s-qty','s-price-hint')"></div>
+        <div class="field">
+          <label>VK-Preis (€)</label>
+          <div class="price-toggle"><button class="active" onclick="setPriceMode('s-price','stueck',this)">pro Stück</button><button onclick="setPriceMode('s-price','gesamt',this)">Gesamt</button></div>
+          <input id="s-price" type="number" step="0.01" min="0" placeholder="0,00" oninput="updatePriceHint('s-price','s-qty','s-price-hint')">
+          <div class="price-hint" id="s-price-hint"></div>
+        </div>
+      </div>
+      <div class="field" id="s-note-field" style="display:none"><label>Notiz (optional)</label><textarea id="s-note" placeholder="z.B. zahlt am Freitag..."></textarea></div>
+      <button class="btn btn-gold" id="s-submit-btn" onclick="doSale()">Verkauf buchen</button>
+    </div>
+    <div class="section-label">Letzte Verkäufe</div>
+    <div class="card" id="sale-list" style="padding:0 16px"><p class="empty">Noch keine Verkäufe</p></div>
+  </div>
+
+  <!-- KONTO -->
+  <div class="page" id="page-konto">
+    <h2>Konto</h2><p class="sub">Einnahmen, Kosten & Gewinn</p>
+    <div class="period-row">
+      <button class="ptab active" onclick="setPeriod('heute',this)">Heute</button>
+      <button class="ptab" onclick="setPeriod('woche',this)">Woche</button>
+      <button class="ptab" onclick="setPeriod('monat',this)">Monat</button>
+      <button class="ptab" onclick="setPeriod('gesamt',this)">Gesamt</button>
+    </div>
+    <div class="metrics-grid" id="konto-metrics"></div>
+    <div class="section-label">Alle Buchungen</div>
+    <div class="card" id="konto-list" style="padding:0 16px"></div>
+  </div>
+
+  <!-- SCHULDEN -->
+  <div class="page" id="page-schulden">
+    <h2>Offene Posten</h2><p class="sub">Kunden die noch zahlen müssen</p>
+    <div class="metrics-grid" id="schulden-metrics"></div>
+    <div id="schulden-open"></div>
+    <div id="schulden-paid-section" style="display:none">
+      <div class="divider"></div>
+      <div class="section-label">Bereits bezahlt</div>
+      <div id="schulden-paid"></div>
+    </div>
+  </div>
+
+  <!-- GEWINN -->
+  <div class="page" id="page-gewinn">
+    <h2>Gewinn</h2><p class="sub">Margen berechnen & vergleichen</p>
+    <div class="card">
+      <div class="card-title">Schnellrechner</div>
+      <div class="field"><label>Menge</label><input id="g-qty" type="number" min="1" value="1" oninput="calcProfit()"></div>
+      <div class="row2">
+        <div class="field">
+          <label>EK-Preis (€)</label>
+          <div class="price-toggle"><button class="active" onclick="setPriceMode('g-ek','stueck',this);calcProfit()">pro Stück</button><button onclick="setPriceMode('g-ek','gesamt',this);calcProfit()">Gesamt</button></div>
+          <input id="g-ek" type="number" step="0.01" placeholder="0,00" oninput="calcProfit()">
+        </div>
+        <div class="field">
+          <label>VK-Preis (€)</label>
+          <div class="price-toggle"><button class="active" onclick="setPriceMode('g-vk','stueck',this);calcProfit()">pro Stück</button><button onclick="setPriceMode('g-vk','gesamt',this);calcProfit()">Gesamt</button></div>
+          <input id="g-vk" type="number" step="0.01" placeholder="0,00" oninput="calcProfit()">
+        </div>
+      </div>
+      <div id="profit-result"></div>
+    </div>
+    <div class="section-label">Margen deiner Produkte</div>
+    <div class="card" id="margin-list" style="padding:0 16px"></div>
+  </div>
+
+</div>
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('lager',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span>Lager</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('verkauf',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>Verkauf</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('konto',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span>Konto</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('schulden',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <div class="nav-badge" id="schulden-badge">0</div>
+    <span>Schulden</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('gewinn',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    <span>Gewinn</span>
+  </button>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal-overlay" id="modal-prod" onclick="closeModal('modal-prod',event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Produkt bearbeiten</div>
+    <div class="field"><label>Name</label><input id="m-name" type="text"></div>
+    <div class="row2">
+      <div class="field"><label>Bestand</label><input id="m-qty" type="number" min="0" oninput="updatePriceHint('m-vk','m-qty','m-vk-hint');updatePriceHint('m-ek','m-qty','m-ek-hint')"></div>
+      <div class="field">
+        <label>VK-Preis (€)</label>
+        <div class="price-toggle"><button class="active" onclick="setPriceMode('m-vk','stueck',this)">pro Stück</button><button onclick="setPriceMode('m-vk','gesamt',this)">Gesamt</button></div>
+        <input id="m-vk" type="number" step="0.01" min="0" oninput="updatePriceHint('m-vk','m-qty','m-vk-hint')">
+        <div class="price-hint" id="m-vk-hint"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>EK-Preis (€)</label>
+      <div class="price-toggle"><button class="active" onclick="setPriceMode('m-ek','stueck',this)">pro Stück</button><button onclick="setPriceMode('m-ek','gesamt',this)">Gesamt</button></div>
+      <input id="m-ek" type="number" step="0.01" min="0" oninput="updatePriceHint('m-ek','m-qty','m-ek-hint')">
+      <div class="price-hint" id="m-ek-hint"></div>
+    </div>
+    <button class="btn btn-gold" onclick="saveEdit()" style="margin-bottom:8px">Speichern</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-prod')">Abbrechen</button>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="modal-pay" onclick="closeModal('modal-pay',event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="pay-title">Zahlung erfassen</div>
+    <div id="pay-info" style="font-size:13px;color:var(--text2);margin-bottom:14px;font-family:'DM Mono',monospace"></div>
+    <div class="field"><label>Betrag bezahlt (€)</label><input id="pay-amount" type="number" step="0.01" min="0.01" placeholder="0,00"></div>
+    <div class="field"><label>Notiz (optional)</label><input id="pay-note" type="text" placeholder="z.B. bar erhalten"></div>
+    <button class="btn" style="background:rgba(74,222,128,0.15);color:var(--green);border:1px solid rgba(74,222,128,0.25);margin-bottom:8px" onclick="recordPayment()">Zahlung buchen ✓</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-pay')">Abbrechen</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = { products:[], sales:[], purchases:[], debtors:[] };
+let editId = null, payId = null, currentPeriod = 'heute', saleType = 'cash';
+const priceMode = {};
+const STORAGE_KEY = 'laden-data-v2';
+
+function load() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if(r){ const p=JSON.parse(r); state={products:[],sales:[],purchases:[],debtors:[],...p}; } } catch(e){}
+  render();
+}
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  setTimeout(() => el.className='toast', 2400);
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='verkauf') fillSaleSelect();
+  if(name==='konto') renderKonto();
+  if(name==='schulden') renderSchulden();
+  if(name==='gewinn') renderMargins();
+}
+
+// ── PRICE HELPERS ──
+function setPriceMode(inputId, mode, btn) {
+  priceMode[inputId] = mode;
+  btn.closest('.price-toggle').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const el = document.getElementById(inputId);
+  el.placeholder = mode==='gesamt'?'Gesamtpreis':'0,00'; el.value='';
+  const hint = document.getElementById(inputId+'-hint'); if(hint) hint.textContent='';
+  updateCostPreview();
+}
+function resolveUnitPrice(inputId, qtyId) {
+  const val = parseFloat(document.getElementById(inputId)?.value)||0;
+  const qty = parseFloat(document.getElementById(qtyId)?.value)||1;
+  return priceMode[inputId]==='gesamt' ? (qty>0?val/qty:0) : val;
+}
+function updatePriceHint(inputId, qtyId, hintId) {
+  const hint = document.getElementById(hintId); if(!hint) return;
+  const val = parseFloat(document.getElementById(inputId)?.value)||0;
+  const qty = parseFloat(document.getElementById(qtyId)?.value)||1;
+  if(!val){hint.textContent='';return;}
+  if(priceMode[inputId]==='gesamt'&&qty>1) hint.textContent='→ '+(val/qty).toFixed(2)+' € pro Stück';
+  else if(priceMode[inputId]!=='gesamt'&&qty>1) hint.textContent='→ '+(val*qty).toFixed(2)+' € gesamt';
+  else hint.textContent='';
+  updateCostPreview();
+}
+function updateCostPreview() {
+  const el = document.getElementById('p-cost-preview'); if(!el) return;
+  const ek = resolveUnitPrice('p-ek','p-qty');
+  const qty = parseFloat(document.getElementById('p-qty')?.value)||0;
+  el.textContent = (ek>0&&qty>0) ? '→ Einkauf wird gebucht: –'+(ek*qty).toFixed(2)+' €' : '';
+}
+
+// ── LAGER ──
+function addProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  const qty = parseFloat(document.getElementById('p-qty').value)||0;
+  const vk = resolveUnitPrice('p-vk','p-qty');
+  const ek = resolveUnitPrice('p-ek','p-qty')||null;
+  if(!name){toast('Bitte Name eingeben','error');return;}
+  if(vk<=0){toast('Bitte VK-Preis eingeben','error');return;}
+  const id = Date.now().toString();
+  state.products.push({id,name,qty,price:vk,ek});
+  if(ek&&qty>0) state.purchases.push({id:(Date.now()+1).toString(),productId:id,pname:name,qty,unitCost:ek,total:+(ek*qty).toFixed(2),date:new Date().toISOString()});
+  save();
+  ['p-name','p-qty','p-vk','p-ek'].forEach(id=>document.getElementById(id).value='');
+  ['p-vk-hint','p-ek-hint','p-cost-preview'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='';});
+  renderProducts(); updateHeaderTotal();
+  toast(`${name} hinzugefügt${ek&&qty>0?' · Einkauf '+(ek*qty).toFixed(2)+'€ gebucht':''} ✓`);
+}
+
+function renderProducts() {
+  const el = document.getElementById('prod-list');
+  if(!state.products.length){el.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Noch keine Produkte</div>';return;}
+  el.innerHTML = '<div class="card" style="padding:0 16px">'+state.products.map(p=>{
+    const dc=p.qty<=0?'prod-dot-out':p.qty<=3?'prod-dot-low':'prod-dot-ok';
+    const mg=p.ek&&p.price?((p.price-p.ek)/p.price*100).toFixed(0)+'% Marge':'';
+    return `<div class="prod-item"><div class="prod-dot ${dc}"></div><div class="prod-info"><div class="prod-name">${esc(p.name)}</div><div class="prod-meta">${p.qty} Stk · ${fmt(p.price)}${mg?' · '+mg:''}</div></div><div class="prod-actions"><button class="btn-sm btn-edit" onclick="openEdit('${p.id}')">Edit</button><button class="btn-sm btn-del" onclick="delProduct('${p.id}')">✕</button></div></div>`;
+  }).join('')+'</div>';
+}
+
+function delProduct(id){if(!confirm('Produkt löschen?'))return;state.products=state.products.filter(p=>p.id!==id);save();renderProducts();fillSaleSelect();updateHeaderTotal();toast('Gelöscht');}
+
+function openEdit(id){
+  editId=id;const p=state.products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('m-name').value=p.name;document.getElementById('m-qty').value=p.qty;
+  document.getElementById('m-vk').value=p.price.toFixed(2);document.getElementById('m-ek').value=p.ek?p.ek.toFixed(2):'';
+  document.getElementById('modal-prod').classList.add('open');
+}
+function saveEdit(){
+  const p=state.products.find(x=>x.id===editId);if(!p)return;
+  p.name=document.getElementById('m-name').value.trim()||p.name;
+  p.qty=parseFloat(document.getElementById('m-qty').value)||0;
+  p.price=resolveUnitPrice('m-vk','m-qty')||p.price;
+  const ek=resolveUnitPrice('m-ek','m-qty');p.ek=ek||null;
+  save();closeModal('modal-prod');renderProducts();fillSaleSelect();renderMargins();toast('Gespeichert ✓');
+}
+
+// ── VERKAUF ──
+function setSaleType(type){
+  saleType=type;
+  document.getElementById('type-cash').className='type-btn'+(type==='cash'?' active-cash':'');
+  document.getElementById('type-later').className='type-btn'+(type==='later'?' active-later':'');
+  document.getElementById('s-customer-field').style.display=type==='later'?'block':'none';
+  document.getElementById('s-note-field').style.display=type==='later'?'block':'none';
+  document.getElementById('s-submit-btn').textContent=type==='later'?'Als offenen Posten speichern':'Verkauf buchen';
+}
+
+function fillSaleSelect(){
+  const sel=document.getElementById('s-prod');
+  sel.innerHTML='<option value="">— Produkt wählen —</option>'+state.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty} verfügbar)</option>`).join('');
+  sel.onchange=function(){const p=state.products.find(x=>x.id===this.value);document.getElementById('s-price').value=p?p.price.toFixed(2):'';};
+}
+
+function doSale(){
+  const pid=document.getElementById('s-prod').value;
+  const qty=parseFloat(document.getElementById('s-qty').value)||0;
+  const price=resolveUnitPrice('s-price','s-qty');
+  if(!pid){toast('Bitte Produkt wählen','error');return;}
+  if(qty<=0){toast('Menge muss > 0 sein','error');return;}
+  if(price<=0){toast('Bitte Preis eingeben','error');return;}
+  const prod=state.products.find(p=>p.id===pid);if(!prod)return;
+  if(prod.qty<qty){toast(`Nur ${prod.qty} auf Lager!`,'error');return;}
+  const total=+(price*qty).toFixed(2);
+  if(saleType==='later'){
+    const customer=document.getElementById('s-customer').value.trim();
+    if(!customer){toast('Bitte Kundenname eingeben','error');return;}
+    const note=document.getElementById('s-note').value.trim();
+    prod.qty-=qty;
+    state.debtors.push({id:Date.now().toString(),customer,pid,pname:prod.name,qty,price,total,paid:0,note,date:new Date().toISOString(),payments:[]});
+    state.sales.push({id:(Date.now()+1).toString(),pid,pname:prod.name,qty,price,total,date:new Date().toISOString(),pending:true,customer});
+    document.getElementById('s-customer').value='';document.getElementById('s-note').value='';
+  } else {
+    prod.qty-=qty;
+    state.sales.push({id:Date.now().toString(),pid,pname:prod.name,qty,price,total,date:new Date().toISOString(),pending:false});
+  }
+  save();
+  ['s-qty','s-price','s-prod'].forEach(id=>document.getElementById(id).value=id==='s-qty'?'1':'');
+  document.getElementById('s-price-hint').textContent='';
+  fillSaleSelect();renderSales();renderProducts();updateHeaderTotal();updateSchuldenBadge();
+  toast(saleType==='later'?'Offener Posten gespeichert 📋':`${qty}× ${prod.name} – ${fmt(total)} ✓`);
+}
+
+function renderSales(){
+  const el=document.getElementById('sale-list');
+  const recent=[...state.sales].reverse().slice(0,20);
+  if(!recent.length){el.innerHTML='<p class="empty">Noch keine Verkäufe</p>';return;}
+  el.innerHTML=recent.map(s=>`<div class="ledger-item"><div class="ledger-row"><span class="ledger-name">${esc(s.pname)}${s.pending?'<span class="status-pill pill-open">ausstehend</span>':''}</span><span class="${s.pending?'ledger-pending':'ledger-in'}">${s.pending?'~':'+'} ${fmt(s.total)}</span></div><div class="ledger-meta">${s.qty}× · ${s.price.toFixed(2)}€${s.customer?' · '+esc(s.customer):''} · ${fmtDate(s.date)}</div></div>`).join('');
+}
+
+// ── KONTO ──
+function setPeriod(p,btn){currentPeriod=p;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderKonto();}
+
+function filterByPeriod(arr){
+  const now=new Date();
+  return arr.filter(s=>{
+    const d=new Date(s.date);
+    if(currentPeriod==='heute') return d.toDateString()===now.toDateString();
+    if(currentPeriod==='woche'){const m=new Date(now);m.setDate(now.getDate()-((now.getDay()+6)%7));m.setHours(0,0,0,0);return d>=m;}
+    if(currentPeriod==='monat') return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+    return true;
+  });
+}
+
+function renderKonto(){
+  const sales=filterByPeriod(state.sales);
+  const purchases=filterByPeriod(state.purchases);
+  const einnahmen=sales.filter(s=>!s.pending).reduce((a,s)=>a+s.total,0);
+  const ausstehend=sales.filter(s=>s.pending).reduce((a,s)=>a+s.total,0);
+  const kosten=purchases.reduce((a,p)=>a+p.total,0);
+  const gewinn=einnahmen-kosten;
+  document.getElementById('konto-metrics').innerHTML=`
+    <div class="metric"><div class="metric-val metric-green">${fmt(einnahmen)}</div><div class="metric-lbl">Einnahmen</div></div>
+    <div class="metric"><div class="metric-val metric-red">${fmt(kosten)}</div><div class="metric-lbl">Einkaufskosten</div></div>
+    <div class="metric"><div class="metric-val ${gewinn>=0?'metric-gold':'metric-red'}">${fmt(gewinn)}</div><div class="metric-lbl">Gewinn</div></div>
+    <div class="metric"><div class="metric-val metric-blue">${fmt(ausstehend)}</div><div class="metric-lbl">Ausstehend</div></div>`;
+  const all=[
+    ...sales.map(s=>({...s,_type:s.pending?'pending':'sale'})),
+    ...purchases.map(p=>({...p,_type:'purchase'}))
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const listEl=document.getElementById('konto-list');
+  if(!all.length){listEl.innerHTML='<p class="empty">Keine Buchungen im Zeitraum</p>';return;}
+  listEl.innerHTML=all.map(e=>{
+    if(e._type==='purchase') return `<div class="ledger-item"><div class="ledger-row"><span class="ledger-name">Einkauf: ${esc(e.pname)}</span><span class="ledger-out">–${fmt(e.total)}</span></div><div class="ledger-meta">${e.qty}× · ${e.unitCost.toFixed(2)}€/Stk · ${fmtDate(e.date)}</div></div>`;
+    if(e._type==='pending') return `<div class="ledger-item"><div class="ledger-row"><span class="ledger-name">${esc(e.pname)} <span class="status-pill pill-open">ausstehend</span></span><span class="ledger-pending">~${fmt(e.total)}</span></div><div class="ledger-meta">${e.qty}× · ${e.customer?esc(e.customer)+' · ':''}${fmtDate(e.date)}</div></div>`;
+    return `<div class="ledger-item"><div class="ledger-row"><span class="ledger-name">${esc(e.pname)}</span><span class="ledger-in">+${fmt(e.total)}</span></div><div class="ledger-meta">${e.qty}× · ${e.price.toFixed(2)}€ · ${fmtDate(e.date)}</div></div>`;
+  }).join('');
+}
+
+// ── SCHULDEN ──
+function updateSchuldenBadge(){
+  const open=state.debtors.filter(d=>d.paid<d.total).length;
+  const badge=document.getElementById('schulden-badge');
+  badge.textContent=open;badge.className='nav-badge'+(open>0?' show':'');
+}
+
+function renderSchulden(){
+  const open=state.debtors.filter(d=>d.paid<d.total);
+  const paid=state.debtors.filter(d=>d.paid>=d.total);
+  const totalOpen=open.reduce((a,d)=>a+(d.total-d.paid),0);
+  const totalPaid=state.debtors.reduce((a,d)=>a+d.paid,0);
+  document.getElementById('schulden-metrics').innerHTML=`
+    <div class="metric"><div class="metric-val metric-blue">${fmt(totalOpen)}</div><div class="metric-lbl">Noch offen</div></div>
+    <div class="metric"><div class="metric-val metric-green">${fmt(totalPaid)}</div><div class="metric-lbl">Eingegangen</div></div>`;
+  const openEl=document.getElementById('schulden-open');
+  openEl.innerHTML=open.length?open.map(d=>debtorCard(d,false)).join(''):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${state.debtors.length?'Alle bezahlt 🎉':'Keine offenen Posten'}</div>`;
+  const ps=document.getElementById('schulden-paid-section');
+  if(paid.length){ps.style.display='block';document.getElementById('schulden-paid').innerHTML=paid.map(d=>debtorCard(d,true)).join('');}
+  else ps.style.display='none';
+}
+
+function debtorCard(d,isPaid){
+  const remaining=+(d.total-d.paid).toFixed(2);
+  const partial=d.paid>0&&d.paid<d.total;
+  const pillClass=isPaid?'pill-paid':partial?'pill-partial':'pill-open';
+  const pillText=isPaid?'bezahlt':partial?'teilbezahlt':'offen';
+  return `<div class="debtor-item${isPaid?' debtor-paid':''}">
+    <div class="debtor-header">
+      <div><span class="debtor-name">${esc(d.customer)}</span><span class="status-pill ${pillClass}">${pillText}</span></div>
+      <div class="debtor-amount${isPaid?' paid':''}">${fmt(isPaid?d.total:remaining)}</div>
+    </div>
+    <div class="debtor-meta">${d.qty}× ${esc(d.pname)} · ${fmtDate(d.date)}</div>
+    ${d.note?`<div class="debtor-note">"${esc(d.note)}"</div>`:''}
+    ${partial?`<div style="font-size:12px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace">Bezahlt: ${fmt(d.paid)} · Offen: ${fmt(remaining)}</div>`:''}
+    <div class="debtor-actions">
+      ${!isPaid?`<button class="btn-sm" style="background:rgba(96,165,250,0.12);color:var(--blue);border:1px solid rgba(96,165,250,0.25);flex:1" onclick="openPayModal('${d.id}')">Teilzahlung</button>
+      <button class="btn-sm" style="background:rgba(74,222,128,0.12);color:var(--green);border:1px solid rgba(74,222,128,0.25);flex:1" onclick="markFullyPaid('${d.id}')">Alles bezahlt ✓</button>`:''}
+      <button class="btn-sm btn-del" onclick="deleteDebtor('${d.id}')">✕</button>
+    </div>
+  </div>`;
+}
+
+function openPayModal(id){
+  payId=id;const d=state.debtors.find(x=>x.id===id);if(!d)return;
+  const rem=+(d.total-d.paid).toFixed(2);
+  document.getElementById('pay-title').textContent=`Zahlung von ${d.customer}`;
+  document.getElementById('pay-info').textContent=`Gesamt: ${fmt(d.total)} · Noch offen: ${fmt(rem)}`;
+  document.getElementById('pay-amount').value=rem.toFixed(2);
+  document.getElementById('pay-note').value='';
+  document.getElementById('modal-pay').classList.add('open');
+}
+
+function recordPayment(){
+  const d=state.debtors.find(x=>x.id===payId);if(!d)return;
+  const amount=parseFloat(document.getElementById('pay-amount').value)||0;
+  const note=document.getElementById('pay-note').value.trim();
+  if(amount<=0){toast('Betrag muss > 0 sein','error');return;}
+  const rem=+(d.total-d.paid).toFixed(2);
+  if(amount>rem+0.001){toast(`Max. ${fmt(rem)} ausstehend`,'error');return;}
+  d.paid=+(d.paid+amount).toFixed(2);
+  d.payments.push({amount,note,date:new Date().toISOString()});
+  if(d.paid>=d.total-0.001){const s=state.sales.find(s=>s.customer===d.customer&&s.pname===d.pname&&s.pending);if(s)s.pending=false;}
+  save();closeModal('modal-pay');renderSchulden();renderSales();updateHeaderTotal();updateSchuldenBadge();
+  toast(`${fmt(amount)} von ${d.customer} gebucht ✓`);
+}
+
+function markFullyPaid(id){
+  const d=state.debtors.find(x=>x.id===id);if(!d)return;
+  const rem=+(d.total-d.paid).toFixed(2);
+  d.paid=d.total;d.payments.push({amount:rem,note:'vollständig bezahlt',date:new Date().toISOString()});
+  const s=state.sales.find(s=>s.customer===d.customer&&s.pname===d.pname&&s.pending);if(s)s.pending=false;
+  save();renderSchulden();renderSales();updateHeaderTotal();updateSchuldenBadge();
+  toast(`${d.customer} hat vollständig bezahlt ✓`);
+}
+
+function deleteDebtor(id){if(!confirm('Eintrag löschen?'))return;state.debtors=state.debtors.filter(d=>d.id!==id);save();renderSchulden();updateSchuldenBadge();toast('Gelöscht');}
+
+// ── GEWINN ──
+function calcProfit(){
+  const qty=parseFloat(document.getElementById('g-qty').value)||1;
+  const ek=resolveUnitPrice('g-ek','g-qty'),vk=resolveUnitPrice('g-vk','g-qty');
+  const el=document.getElementById('profit-result');
+  if(!ek&&!vk){el.innerHTML='';return;}
+  const diff=vk-ek,total=diff*qty,pct=ek>0?diff/ek*100:0,pos=diff>=0;
+  el.innerHTML=`<div class="profit-display ${total>0?'pos':total<0?'neg':'neutral'}"><div class="profit-big ${pos?'profit-pos-val':'profit-neg-val'}">${total>=0?'+':''}${fmt(total)}</div><div class="profit-details">${fmt(diff)} pro Stück · ${pct.toFixed(1)}% ${pos?'Aufschlag':'Verlust'}${qty>1?`<br>bei ${qty} Stück`:''}</div></div>`;
+}
+
+function renderMargins(){
+  const el=document.getElementById('margin-list');
+  const prods=state.products.filter(p=>p.ek&&p.price>0);
+  if(!prods.length){el.innerHTML='<p class="empty">Keine Produkte mit EK-Preis</p>';return;}
+  const sorted=[...prods].sort((a,b)=>((b.price-b.ek)/b.price)-((a.price-a.ek)/a.price));
+  const maxM=Math.max(...sorted.map(p=>(p.price-p.ek)/p.price*100));
+  el.innerHTML=sorted.map(p=>{
+    const m=(p.price-p.ek)/p.price*100,bw=maxM>0?(m/maxM*100).toFixed(0):0,bc=m>=40?'#4ade80':m>=20?'#f5a623':'#f87171';
+    return `<div class="margin-item"><div class="margin-header"><span class="margin-name">${esc(p.name)}</span><span class="margin-pct" style="color:${bc}">${m.toFixed(1)}%</span></div><div class="margin-bar-bg"><div class="margin-bar-fill" style="width:${bw}%;background:${bc}"></div></div><div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace">EK ${p.ek.toFixed(2)}€ → VK ${p.price.toFixed(2)}€ · +${(p.price-p.ek).toFixed(2)}€</div></div>`;
+  }).join('');
+}
+
+// ── UTILS ──
+function updateHeaderTotal(){
+  const today=new Date().toDateString();
+  const ein=state.sales.filter(s=>!s.pending&&new Date(s.date).toDateString()===today).reduce((a,s)=>a+s.total,0);
+  const kost=state.purchases.filter(p=>new Date(p.date).toDateString()===today).reduce((a,p)=>a+p.total,0);
+  const net=ein-kost;const el=document.getElementById('header-total');
+  el.textContent=fmt(net);el.style.background=net<0?'var(--red)':'var(--gold)';el.style.color=net<0?'#fff':'#000';
+}
+function closeModal(id,e){if(e&&e.target!==document.getElementById(id))return;document.getElementById(id).classList.remove('open');editId=null;payId=null;}
+function fmt(n){return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function fmtDate(iso){const d=new Date(iso),now=new Date();if(d.toDateString()===now.toDateString())return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function render(){
+  renderProducts();renderSales();renderKonto();renderMargins();updateHeaderTotal();updateSchuldenBadge();
+  document.getElementById('header-date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+}
+
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+load();
+</script>
+</body>
+</html>
